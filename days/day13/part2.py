@@ -1,9 +1,10 @@
 from fractions import Fraction
+from math import ceil, floor
 
 from days.base_part import BasePart
 
 def delta(a,b):
-  return ((a-b) % 1 + 1)
+  return ((a-b) % 1)
 
 class Part2(BasePart):
   def __init__(self):
@@ -30,25 +31,40 @@ class Part2(BasePart):
         for b_i in range(a_i+1,3):
           a_speed = Fraction(1,self.hands[a_i])
           b_speed = Fraction(1,self.hands[b_i])
-          if self.clockwise[a_i] != self.clockwise[b_i]:
+          if not self.clockwise[a_i]:
+            a_speed = -a_speed
+          if not self.clockwise[b_i]:
             b_speed = -b_speed
           rel_speed = abs(a_speed - b_speed)
+          v = a_speed - b_speed
 
           # end early if they will never pass
           if rel_speed == 0:
             continue
 
-          if abs(a_speed) > abs(b_speed):
+
+          if v > 0:
             pd = delta(Fraction(self.pos[b_i],self.hands[b_i]),Fraction(self.pos[a_i],self.hands[a_i]))
-            t1 = pd/(a_speed-b_speed)
           else:
             pd = delta(Fraction(self.pos[a_i],self.hands[a_i]),Fraction(self.pos[b_i],self.hands[b_i]))
-            t1 = pd/(b_speed-a_speed)
+
+          if abs(a_speed) > abs(b_speed):
+            t1 = abs(pd/(a_speed-b_speed))
+          else:
+            t1 = abs(pd/(b_speed-a_speed))
+
 
           td = 1/rel_speed
 
           print(f"a_speed: {a_speed}, b_speed: {b_speed}, rel_speed: {rel_speed}, pd: {pd}, t1: {t1}, td: {td}")
 
+          min_turns = min(self.moves[a_i],self.moves[b_i])
+          passes = floor((min_turns-ceil(t1))/td)
+          if ceil(t1) <= min_turns:
+            passes += 1
+          turn_dif = abs(self.moves[a_i] - self.moves[b_i])
+
+          print(min_turns,passes,turn_dif)
 
 
       return ""
